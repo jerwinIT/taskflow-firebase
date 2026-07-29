@@ -1,65 +1,91 @@
-import Image from "next/image";
+'use client';
+
+import Link from 'next/link';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import TaskFlowLogo from "@/components/TaskFlowLogo";
 
 export default function Home() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace('/dashboard');
+    }
+  }, [loading, user, router]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen flex flex-col">
+      <div className="mx-auto w-full max-w-5xl px-6 flex-1 flex flex-col">
+        <header className="flex items-center justify-between py-8">
+          <TaskFlowLogo />
+          <nav className="flex items-center gap-3 text-sm">
+            <Link href="/login" className="text-ink/70 hover:text-ink transition-colors">
+              Log in
+            </Link>
+            <Link href="/register" className="btn-primary">
+              Get started
+            </Link>
+          </nav>
+        </header>
+
+        <section className="flex-1 grid md:grid-cols-[1.1fr_0.9fr] gap-12 items-center py-12">
+          <div>
+            <p className="label text-flow">Eyebrow — a private list, not a project plan</p>
+            <h1 className="font-display text-5xl md:text-6xl leading-[1.05] mb-6">
+              Move your work
+              <br />
+              <span className="italic">downstream.</span>
+            </h1>
+            <p className="text-ink/70 text-lg max-w-md mb-8 leading-relaxed">
+              TaskFlow is a small, private list. Write down what needs doing, check it off
+              when it&apos;s done, and watch the current fill in as you go.
+            </p>
+            <div className="flex items-center gap-4">
+              <Link href="/register" className="btn-primary px-6 py-3">
+                Create your list
+              </Link>
+              <Link href="/login" className="btn-ghost px-6 py-3">
+                I already have one
+              </Link>
+            </div>
+          </div>
+
+          <div
+            className="current-track pl-6"
+            style={{ '--fill': '62%' } as React.CSSProperties}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <ul className="space-y-3">
+              <DemoTask label="Draft the quarterly outline" done />
+              <DemoTask label="Reply to the Bristol team" done />
+              <DemoTask label="Book the venue walkthrough" done />
+              <DemoTask label="Sketch onboarding flow" />
+              <DemoTask label="Read the feedback doc" />
+            </ul>
+          </div>
+        </section>
+
+        <footer className="py-8 text-xs text-ink/40 border-t border-line">
+          Built with Next.js, Firestore, and Firebase Authentication.
+        </footer>
+      </div>
+    </main>
+  );
+}
+
+function DemoTask({ label, done }: { label: string; done?: boolean }) {
+  return (
+    <li className="flex items-center gap-3 bg-panel border border-line rounded px-4 py-3">
+      <span
+        className={`h-4 w-4 rounded-full border flex-shrink-0 ${
+          done ? 'bg-flow border-flow' : 'border-line'
+        }`}
+      />
+      <span className={`text-sm ${done ? 'text-ink/40 line-through' : 'text-ink/80'}`}>
+        {label}
+      </span>
+    </li>
   );
 }

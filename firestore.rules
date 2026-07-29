@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /tasks/{taskId} {
+      // Anyone can attempt to read/write, but only the owner succeeds.
+      // Reads: the document's ownerId must match the caller's uid.
+      allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;
+
+      // Creates: the caller must be signed in and must stamp their own uid
+      // as ownerId — you can't create a task on someone else's behalf.
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 300;
+
+      // Updates/deletes: only the existing owner, and ownerId can never change.
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

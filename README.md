@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TaskFlow
 
-## Getting Started
+A small, private task manager. Built with Next.js (App Router), TypeScript,
+Tailwind CSS, and Firebase (Authentication, Firestore, Hosting, and an
+optional Cloud Function).
 
-First, run the development server:
+## Features
+
+- Email/password registration and login (Firebase Authentication)
+- Create, edit, complete, and delete tasks (Firestore CRUD)
+- Tasks are private — Firestore security rules restrict every read and
+  write to the task's owner
+- Responsive layout, from phone to desktop
+- Optional Cloud Function that logs an activity entry when a task is
+  created or completed
+
+## Project structure
+
+```
+src/
+  app/
+    page.tsx               landing page
+    login/page.tsx
+    register/page.tsx
+    dashboard/page.tsx     protected task list
+    layout.tsx
+    globals.css
+  components/
+    AuthForm.tsx
+    ProtectedRoute.tsx
+    TaskForm.tsx
+    TaskItem.tsx
+  context/
+    AuthContext.tsx         auth state + login/register/logout
+  lib/
+    firebase.ts              Firebase client init
+    useTasks.ts               Firestore CRUD hook
+  types/
+    task.ts                  shared Task/Priority/Filter types
+functions/
+  index.js                  optional Cloud Functions (plain JS, deploys separately)
+firestore.rules
+firestore.indexes.json
+firebase.json
+tsconfig.json
+```
+
+## 1. Create a Firebase project
+
+1. Go to the [Firebase console](https://console.firebase.google.com) and
+   create a project.
+2. Under **Build > Authentication > Sign-in method**, enable
+   **Email/Password**.
+3. Under **Build > Firestore Database**, create a database (start in
+   production mode — the rules in `firestore.rules` handle access control).
+4. Under **Project settings > General**, add a Web app and copy the config
+   values.
+
+## 2. Configure the app
+
+```bash
+npm install
+cp .env.local.example .env.local
+```
+
+Fill in `.env.local` with the values from step 1.
+
+## 3. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit http://localhost:3000, register an account, and start adding tasks.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 4. Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install -g firebase-tools   # if you don't have it
+firebase login
+firebase use --add               # pick your project, alias it "default"
 
-## Learn More
+npm run build                    # static export -> ./out
+firebase deploy --only hosting,firestore:rules,firestore:indexes
+```
 
-To learn more about Next.js, take a look at the following resources:
+To deploy the optional Cloud Function too:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Security model
 
-## Deploy on Vercel
+Every task document is stamped with `ownerId` on creation. Reads, updates,
+and deletes are only permitted by `firestore.rules` when
+`resource.data.ownerId == request.auth.uid`, and a task's `ownerId` can
+never be changed after creation. Firestore rules — not client-side
+filtering — are what actually keep tasks private.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The visual language: a warm, cool-toned paper background, a deep-teal
+"flow" accent, and a display serif (Fraunces) paired with Inter for UI
+text. The signature element is the **current** — the thin vertical line
+beside the task list that fills in teal as you complete tasks, standing in
+for the app's namesake "flow."
